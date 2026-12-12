@@ -56,7 +56,8 @@ export const CONTENT = {
       props: [], posters: false,
       // the hands-on pieces (see world/stations/archwest.js); everything in them is a made-up stand-in
       picklistMachine: true, reportMailer: true, house: true,
-      billboardX: -6.1, boardX: 6.1, boardY: 3.2, boardScale: 1.08,   // the billboard and the highlights board mirror each other across the door
+      // main wall, left to right: (the house) → billboard → door → highlights → by the numbers
+      billboardX: 5.8, boardX: -5.6, boardY: 3.2, boardScale: 1.08, statsX: -11.3,
       highlights: [
         { metric: '$2B', unit: 'loan portfolio', title: 'Gave Retool, the API and SSMS one source of truth', how: 'by normalizing picklist data into a relational model with foreign keys',
           body: 'Normalized and standardized picklist data for a $2B loan portfolio into a relational reference-data model, enforcing valid values with foreign keys so Retool, the API and SSMS all draw from one source of truth.' },
@@ -78,10 +79,11 @@ export const CONTENT = {
       props: [], posters: false,
       // the hands-on pieces (see world/stations/ittia.js)
       testWall: true,
-      billboardX: -6.1, boardX: 11.8, boardY: 3.2,   // the billboard and the query playground mirror each other across the door, the highlights board in line with them
+      // main wall, left to right: billboard → highlights → door → query playground → by the numbers
+      billboardX: 10.6, boardX: 5.0, boardY: 3.2, statsX: -11.4,
       designWall: { before: 'photos/experience/ittia/home-before.jpg' },   // the home page as it is on ittia.com, shown before the redesign weeks
       // a made-up re-creation of the error-reporting work (no real screenshots): the same broken query, the old way and the new way
-      queryPlayground: true,
+      queryPlayground: { x: -5.8 },
       accent: '#b8322f', wall: '#ef8a84', dado: '#8f1f22', floor: '#f6c9c4' },
     { station: "Avision", role: "Contract Software Developer", dates: "Mar 2026 – Jul 2026",
       blurb: "Avision Labs makes scanners and printers, and its website hadn't changed in years (it didn't even support HTTPS). I rebuilt it: a product catalog for 150+ SKUs with search and filters, an admin dashboard to manage it, and a scraper that keeps it in sync with Avision's global site every week.",
@@ -89,6 +91,8 @@ export const CONTENT = {
       props: [], posters: false,
       // the hands-on pieces (see world/avision.js)
       scraper: true, paperPile: true, scanner: true,
+      // main wall, left to right: billboard → highlights → door → the old and new site computers
+      billboardX: 9.6, boardX: 4.4, boardY: 3.1,
       catalog: [   // boxes on the catalog rack, bottom shelf first (AV122, AV176U and AD230 are from the old lease page; the rest are placeholders)
         { sku: 'AV122', type: 'Scanner' }, { sku: 'AV176U', type: 'Scanner' }, { sku: 'AD230', type: 'Scanner' }, { sku: 'AD240U', type: 'Scanner' }, { sku: 'AD280F', type: 'Scanner' },
         { sku: 'FB1200', type: 'Scanner' }, { sku: 'FB2280E', type: 'Scanner' }, { sku: 'AV332U', type: 'Scanner' }, { sku: 'AP30A', type: 'Printer' }, { sku: 'AP40', type: 'Printer' },
@@ -196,7 +200,7 @@ export const CONTENT = {
   // floor 1: gallery
   gallery: [
     { title: "💜 clchc", caption: "💜 clchc", body: "my team who worked to deliver software to our nonprofit CLCHC from 25-26!!!", c1: "#a5a1f2", c2: "#6c63c9", img: "photos/gallery/clchc.jpg" },
-    { title: "malatang", caption: "favorite food", body: "malatang is my all time favorite food", c1: "#ffd166", c2: "#ef8354", img: "photos/gallery/malatang.jpg" },
+    // { title: "malatang", caption: "favorite food", body: "malatang is my all time favorite food", c1: "#ffd166", c2: "#ef8354", img: "photos/gallery/malatang.jpg" },
     { title: "📍 nara", caption: "📍 nara", body: "june 16, 2025",  c1: "#e9c46a", c2: "#e76f51", img: "photos/gallery/nara.jpg" },
     { title: "📍 tanaka farms", caption: "📍 tanaka farms", body: "oct. 24, 2026", c1: "#84dcc6", c2: "#4aa3a2", img: "photos/gallery/bf.jpg" },
     { title: "me", caption: "self portrait",   body: "this is me!.", c1: "#f7b267", c2: "#f4845f", img: "photos/gallery/me.jpg" },

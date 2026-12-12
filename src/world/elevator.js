@@ -94,7 +94,6 @@ box(elevator, .4, .04, .48, RESUME_STAND.x, .78, RESUME_STAND.z, GOLD);
 plant(elevator, -1.05, 1.05, .75);
 inkOutlines(elevator);
 { const s = label('RÉSUMÉ: take one!', .9, .2, { bg: '#2b2118', fg: '#f2b84b', size: .55, ppu: 500 }); s.position.set(-1.49, 1.45, RESUME_STAND.z); s.rotation.y = Math.PI / 2; elevator.add(s); }
-{ const pl = label('please mind the whimsy', 1.4, .26, { bg: '#2b2118', fg: '#f2b84b', size: .6, ppu: 400 }); pl.position.set(0, 1.9, 1.49); pl.rotation.y = Math.PI; elevator.add(pl); }
 
 // Bing Bong rides along, arms spread along the back wall, looking toward the doors.
 // (A tighter physics body than usual: it's a small cab and you start right in front of him.)

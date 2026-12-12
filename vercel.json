@@ -4,6 +4,7 @@
   "outputDirectory": ".",
   "rewrites": [
     { "source": "/old", "destination": "/legacy/index.html" },
+    { "source": "/old/", "destination": "/legacy/index.html" },
     { "source": "/old/:path*", "destination": "/legacy/:path*" }
   ]
 }

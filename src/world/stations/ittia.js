@@ -253,9 +253,9 @@ const QUERIES = [
   { q: 'SELECT nmae FROM cats', bad: 'nmae', kind: 'Column not found', msg: "cats has no column 'nmae'", hint: 'did you mean name?' },
   { q: "INSERT INTO cats VALUES (1, 'Mochi')", bad: null, kind: 'Wrong number of values', msg: 'cats has 3 columns, got 2', hint: 'no position sent, so the whole query is underlined' },
 ];
-export function queryPlayground(S, o) {
+export function queryPlayground(S, o, cfg = {}) {   // cfg.x: where on the main wall it hangs
   const { nz, accent, anims, exhibit, solid, here } = o;
-  const X = 6.1, Y = 3.2, W = 4.9, H = 2.5;   // the billboard's twin, across the door
+  const X = cfg.x ?? 6.1, Y = 3.2, W = 4.9, H = 2.5;
   const M = new THREE.Group(); M.position.set(X, 0, nz - .06); M.rotation.y = Math.PI; S.add(M);   // faces into the station
   box(M, W + .16, H + .16, .1, 0, Y, 0, 0x1c1c22);
   const CW = 1600, CH = Math.round(CW * H / W), tex = canvasTex(CW, CH, () => {});

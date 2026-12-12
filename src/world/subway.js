@@ -61,6 +61,21 @@ function posterTex(text, bg, fg, star) {
   });
 }
 // the highlights board, X-Y-Z style: a big number chip (Y), the result in bold (X), and how I got there underneath (Z)
+// "by the numbers": the job's headline stats, big, for the far end of a main wall that would otherwise be bare
+function statsTex(j, look) {
+  return canvasTex(900, 640, (c, w, h) => {
+    c.fillStyle = '#fffdf8'; c.fillRect(0, 0, w, h);
+    c.fillStyle = look.accent; c.fillRect(0, 0, w, 96);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 46px ${FONT}`; c.fillText('BY THE NUMBERS', w / 2, 50);
+    const st = (j.stats || []).slice(0, 2), rowH = (h - 96) / Math.max(1, st.length);
+    st.forEach((s, k) => {
+      const y = 96 + rowH * k;
+      if (k) { c.fillStyle = 'rgba(43,33,24,.12)'; c.fillRect(70, y, w - 140, 4); }
+      c.fillStyle = look.accent; fitText(c, s.value, w - 120, 150, 900); c.fillText(s.value, w / 2, y + rowH * .42);
+      c.fillStyle = '#2b2118'; fitText(c, s.label, w - 120, 36, 700); c.fillText(s.label, w / 2, y + rowH * .8);
+    });
+  });
+}
 function boardTex(j, look) {
   return canvasTex(1152, 660, (c, w, h) => {
     c.fillStyle = '#fffdf8'; c.fillRect(0, 0, w, h);
@@ -426,11 +441,20 @@ export function buildSubway() {
     const shots = j.screens || [];
     if (!shots.length) {
     // highlights whiteboard (not when the redesign screen needs the wall; the billboard still shows the highlights)
-    const wbG = new THREE.Group(); wbG.visible = !j.redesign && !j.wip; wbG.position.set(j.boardX ?? 8.2, j.boardY ?? 2.6, nz - .02); wbG.rotation.y = Math.PI; wbG.scale.setScalar(j.boardScale ?? 1); S.add(wbG);
+    const wbG = new THREE.Group(); const showBoard = !j.wip && (!j.redesign || j.boardX != null); wbG.visible = showBoard; wbG.position.set(j.boardX ?? 8.2, j.boardY ?? 2.6, nz - .02); wbG.rotation.y = Math.PI; wbG.scale.setScalar(j.boardScale ?? 1); S.add(wbG);
     box(wbG, 4.0, 2.4, .1, 0, 0, .04, 0xc9ccd1);
     const wbp = new THREE.Mesh(new THREE.PlaneGeometry(3.85, 2.2), new THREE.MeshBasicMaterial({ map: boardTex(j, look) })); wbp.position.z = .1; wbG.add(wbp);
     box(wbG, 3.6, .08, .16, 0, -1.22, .1, 0x9aa3b5);
-    if (!j.redesign && !j.wip) wbG.userData.interact = { label: 'Read the highlights', fn: () => showModal({ sub: `${j.station} highlights`, title: j.role, body: (j.highlights || []).map(h => `★ ${h.title}\n${h.body}`).join('\n\n'), accent: j.accent }) };
+    if (showBoard) wbG.userData.interact = { label: 'Read the highlights', fn: () => showModal({ sub: `${j.station} highlights`, title: j.role, body: (j.highlights || []).map(h => `★ ${h.title}\n${h.body}`).join('\n\n'), accent: j.accent }) };
+
+    // "by the numbers" panel, where the station gives it a spot (statsX) on the main wall
+    if (j.statsX != null && j.stats?.length) {
+      const sp = new THREE.Group(); sp.position.set(j.statsX, 3.2, nz - .02); sp.rotation.y = Math.PI; S.add(sp);
+      box(sp, 3.7, 2.66, .12, 0, 0, .04, 0x2b2118);
+      const spl = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.49), new THREE.MeshBasicMaterial({ map: statsTex(j, look) })); spl.position.z = .11; sp.add(spl);
+      for (const bx of [-1.5, 1.5]) { const lamp = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), glow(0xfff1a8, 1.4)); lamp.position.set(bx, 1.5, .12); sp.add(lamp); }
+      sp.userData.interact = { label: 'Read the highlights', fn: () => showModal({ sub: `${j.station} highlights`, title: j.role, body: (j.highlights || []).map(h => `★ ${h.title}\n${h.body}`).join('\n\n'), accent: j.accent }) };
+    }
 
     // decorative posters (side walls and beside the door)
     const ptxt = j.posters || ['Ask me about it', 'Coffee first', 'Ship it!'];
@@ -597,7 +621,7 @@ export function buildSubway() {
       if (j.scanner) avision.scanner(S, ao);
       if (j.testWall) ittia.testWall(S, ao);
       if (j.designWall) ittia.designWall(S, ao, j.designWall);
-      if (j.queryPlayground) ittia.queryPlayground(S, ao);
+      if (j.queryPlayground) ittia.queryPlayground(S, ao, j.queryPlayground === true ? {} : j.queryPlayground);
       if (j.firstPR) antalmanac.firstPR(S, ao, j.firstPR);
       if (j.wip) antalmanac.construction(S, ao, j.wip);
       if (j.picklistMachine) archwest.picklistMachine(S, ao);

@@ -114,7 +114,7 @@ export const projects = [
     description:
       "My first portfolio: an interactive Minecraft-themed room built in React, where clicking objects in the room opens modals about my experience and projects. It's still online if you want to look around.",
     tech: ["React", "JavaScript", "HTML/CSS"],
-    demo: "/old/",
+    demo: "/old",
     demoLabel: "Visit the old portfolio ↗",
     repo: "https://github.com/jenniyan/jenyanportfolio",
     cover: "photos/projects/portfolio.jpg",
