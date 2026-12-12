@@ -14,6 +14,7 @@ export const CONTENT = {
   //               plush: atom | palette | swirl | hexagon | train | elephant | flame | blob
   //   ticker:     optional text for the scrolling arrival board (default: station · role · dates)
   //   repo:       optional link, shown on the desk computer (and used for timeline PR links)
+  //   toolbox:    optional [{ name, use }] for a 'toolbox' panel at toolboxX on the main wall
   //   billboardX, teamX, boardX, boardY, boardScale: optional positions (and the highlights board's size) on the main wall
   //   team:       optional { img, caption, body, more?: [{ img, caption, body, portrait?, first? }] }: corkboard polaroids, up to three
   //               (portrait: a tall polaroid · first: pin it before the main photo)
@@ -56,8 +57,14 @@ export const CONTENT = {
       props: [], posters: false,
       // the hands-on pieces (see world/stations/archwest.js); everything in them is a made-up stand-in
       picklistMachine: true, reportMailer: true, house: true,
-      // main wall, left to right: (the house) → billboard → door → highlights → by the numbers
-      billboardX: 5.8, boardX: -5.6, boardY: 3.2, boardScale: 1.08, statsX: -11.3,
+      // main wall, left to right: (the house) → billboard → door → highlights → toolbox
+      billboardX: 5.8, boardX: -5.6, boardY: 3.2, boardScale: 1.08, toolboxX: -11.3,
+      toolbox: [
+        { name: 'SQL Server', use: 'the loan data and the reference tables I normalized' },
+        { name: 'Retool', use: 'internal tools, and the Workflow behind the reports' },
+        { name: 'Azure Logic Apps', use: 'emails each finished report to stakeholders' },
+        { name: 'Excel', use: 'the 29-column campaign report itself' },
+      ],
       highlights: [
         { metric: '$2B', unit: 'loan portfolio', title: 'Gave Retool, the API and SSMS one source of truth', how: 'by normalizing picklist data into a relational model with foreign keys',
           body: 'Normalized and standardized picklist data for a $2B loan portfolio into a relational reference-data model, enforcing valid values with foreign keys so Retool, the API and SSMS all draw from one source of truth.' },
@@ -79,8 +86,13 @@ export const CONTENT = {
       props: [], posters: false,
       // the hands-on pieces (see world/stations/ittia.js)
       testWall: true,
-      // main wall, left to right: billboard → highlights → door → query playground → by the numbers
-      billboardX: 10.6, boardX: 5.0, boardY: 3.2, statsX: -11.4,
+      // main wall, left to right: billboard → highlights → door → query playground → toolbox
+      billboardX: 10.6, boardX: 5.0, boardY: 3.2, toolboxX: -11.4,
+      toolbox: [
+        { name: 'Cypress', use: 'the end-to-end tests I got passing again' },
+        { name: 'React', use: 'the frontend, where I reworked error handling' },
+        { name: 'Figma', use: 'the dashboard redesign: 29 screens, 58 components' },
+      ],
       designWall: { before: 'photos/experience/ittia/home-before.jpg' },   // the home page as it is on ittia.com, shown before the redesign weeks
       // a made-up re-creation of the error-reporting work (no real screenshots): the same broken query, the old way and the new way
       queryPlayground: { x: -5.8 },
@@ -200,6 +212,7 @@ export const CONTENT = {
   // floor 1: gallery
   gallery: [
     { title: "💜 clchc", caption: "💜 clchc", body: "my team who worked to deliver software to our nonprofit CLCHC from 25-26!!!", c1: "#a5a1f2", c2: "#6c63c9", img: "photos/gallery/clchc.jpg" },
+    { title: "🐜 antalmanac", caption: "🐜 antalmanac",   body: "my team (26-27) who works to maintain and add features to UCI's course scheduling platform AntAlmanac scheduler!", c1: "#70a1e9", c2: "#3d71be", img: "photos/experience/antalmanac/team.jpg" },
     // { title: "malatang", caption: "favorite food", body: "malatang is my all time favorite food", c1: "#ffd166", c2: "#ef8354", img: "photos/gallery/malatang.jpg" },
     { title: "📍 nara", caption: "📍 nara", body: "june 16, 2025",  c1: "#e9c46a", c2: "#e76f51", img: "photos/gallery/nara.jpg" },
     { title: "📍 tanaka farms", caption: "📍 tanaka farms", body: "oct. 24, 2026", c1: "#84dcc6", c2: "#4aa3a2", img: "photos/gallery/bf.jpg" },
@@ -208,7 +221,6 @@ export const CONTENT = {
     { title: "梦梦", caption: "meng meng",       body: "my dog", c1: "#9bc1bc", c2: "#5d7f86", img: "photos/gallery/mengmeng.jpg"},
     { title: "mom and dad", caption: "my parents", body: "my super duper supportive parents who are always rooting for me", c1: "#bddbb4", c2: "#80b06f", img: "photos/gallery/parents.jpg" },
     { title: "peak", caption: "favorite game",   body: "my favorite game is Peak!! (still working on ascent 4..)", c1: "#cdb4db", c2: "#8f6fb0", img: "photos/gallery/peak.jpg" },
-    { title: "🐜 antalmanac", caption: "🐜 antalmanac",   body: "my team (26-27) who works to maintain and add features to UCI's course scheduling platform AntAlmanac scheduler!", c1: "#70a1e9", c2: "#3d71be", img: "photos/experience/antalmanac/team.jpg" },
   ],
 
   // Floor 1: little contact posters on the side walls (click one to open it).

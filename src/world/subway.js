@@ -61,18 +61,19 @@ function posterTex(text, bg, fg, star) {
   });
 }
 // the highlights board, X-Y-Z style: a big number chip (Y), the result in bold (X), and how I got there underneath (Z)
-// "by the numbers": the job's headline stats, big, for the far end of a main wall that would otherwise be bare
-function statsTex(j, look) {
+// "toolbox": the tools used at this job and what each was for (so it says something the highlights board doesn't)
+function toolboxTex(j, look) {
   return canvasTex(900, 640, (c, w, h) => {
     c.fillStyle = '#fffdf8'; c.fillRect(0, 0, w, h);
     c.fillStyle = look.accent; c.fillRect(0, 0, w, 96);
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 46px ${FONT}`; c.fillText('BY THE NUMBERS', w / 2, 50);
-    const st = (j.stats || []).slice(0, 2), rowH = (h - 96) / Math.max(1, st.length);
-    st.forEach((s, k) => {
-      const y = 96 + rowH * k;
-      if (k) { c.fillStyle = 'rgba(43,33,24,.12)'; c.fillRect(70, y, w - 140, 4); }
-      c.fillStyle = look.accent; fitText(c, s.value, w - 120, 150, 900); c.fillText(s.value, w / 2, y + rowH * .42);
-      c.fillStyle = '#2b2118'; fitText(c, s.label, w - 120, 36, 700); c.fillText(s.label, w / 2, y + rowH * .8);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 46px ${FONT}`; c.fillText('THE TOOLBOX', w / 2, 50);
+    const tools = (j.toolbox || []).slice(0, 4), rowH = (h - 116) / Math.max(1, tools.length);
+    c.textAlign = 'left';
+    tools.forEach((t, k) => {
+      const y = 106 + rowH * k + rowH / 2;
+      c.fillStyle = PAL_CSS[(k * 2 + 1) % 6]; c.beginPath(); c.roundRect(48, y - 46, 20, 92, 10); c.fill();   // a colour tab per tool
+      c.fillStyle = '#2b2118'; fitText(c, t.name, w - 130, 64, 800); c.fillText(t.name, 92, y - 22);
+      c.fillStyle = '#6e675c'; fitText(c, t.use, w - 130, 34, 600); c.fillText(t.use, 92, y + 30);
     });
   });
 }
@@ -447,13 +448,13 @@ export function buildSubway() {
     box(wbG, 3.6, .08, .16, 0, -1.22, .1, 0x9aa3b5);
     if (showBoard) wbG.userData.interact = { label: 'Read the highlights', fn: () => showModal({ sub: `${j.station} highlights`, title: j.role, body: (j.highlights || []).map(h => `★ ${h.title}\n${h.body}`).join('\n\n'), accent: j.accent }) };
 
-    // "by the numbers" panel, where the station gives it a spot (statsX) on the main wall
-    if (j.statsX != null && j.stats?.length) {
-      const sp = new THREE.Group(); sp.position.set(j.statsX, 3.2, nz - .02); sp.rotation.y = Math.PI; S.add(sp);
+    // "toolbox" panel, where the station gives it a spot (toolboxX) on the main wall
+    if (j.toolboxX != null && j.toolbox?.length) {
+      const sp = new THREE.Group(); sp.position.set(j.toolboxX, 3.2, nz - .02); sp.rotation.y = Math.PI; S.add(sp);
       box(sp, 3.7, 2.66, .12, 0, 0, .04, 0x2b2118);
-      const spl = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.49), new THREE.MeshBasicMaterial({ map: statsTex(j, look) })); spl.position.z = .11; sp.add(spl);
+      const spl = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.49), new THREE.MeshBasicMaterial({ map: toolboxTex(j, look) })); spl.position.z = .11; sp.add(spl);
       for (const bx of [-1.5, 1.5]) { const lamp = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), glow(0xfff1a8, 1.4)); lamp.position.set(bx, 1.5, .12); sp.add(lamp); }
-      sp.userData.interact = { label: 'Read the highlights', fn: () => showModal({ sub: `${j.station} highlights`, title: j.role, body: (j.highlights || []).map(h => `★ ${h.title}\n${h.body}`).join('\n\n'), accent: j.accent }) };
+      sp.userData.interact = { label: 'Open the toolbox', fn: () => showModal({ sub: `${j.station} toolbox`, title: 'What I worked with', body: j.toolbox.map(t => `★ ${t.name}\n${t.use}`).join('\n\n'), accent: j.accent }) };
     }
 
     // decorative posters (side walls and beside the door)
