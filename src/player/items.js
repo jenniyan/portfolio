@@ -326,14 +326,17 @@ function thumbFor(it) {
       thumbR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
       thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.setClearColor(0x000000, 0);
       thumbScene = new THREE.Scene();
-      thumbScene.add(new THREE.HemisphereLight(0xfff0dc, 0xffc9a0, 1.9));
-      const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(-1, 2, 2); thumbScene.add(dl);
+      thumbScene.add(new THREE.HemisphereLight(0xfff0dc, 0xb59a80, 1.5));
+      const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(-1, 2, 2); thumbScene.add(dl);
       thumbCam = new THREE.PerspectiveCamera(28, 1, .01, 100);
     }
     // userData holds interact handlers that point back at the item (circular), which clone() can't copy, so set it aside
     const kept = []; it.group.traverse(o => { kept.push([o, o.userData]); o.userData = {}; });
     let obj; try { obj = it.group.clone(true); } finally { for (const [o, u] of kept) o.userData = u; }
     obj.position.set(0, 0, 0); obj.quaternion.identity(); obj.scale.set(1, 1, 1); obj.visible = true;
+    // plain toon colours for the picture: no plush halo or rim light, which read as a glow against the dark hotbar
+    obj.traverse(o => { if (!o.isMesh || o.userData.ink) return; const m = o.material; if (!m || Array.isArray(m)) return;
+      o.material = new THREE.MeshToonMaterial({ color: m.color ? m.color.clone() : 0xffffff, map: m.map || null, gradientMap: m.gradientMap || null, transparent: m.transparent, opacity: m.opacity ?? 1, side: m.side, vertexColors: m.vertexColors }); });
     const turn = new THREE.Group(); turn.rotation.set(.32, -.55, 0); turn.add(obj); thumbScene.add(turn);   // a friendly three-quarter view
     turn.updateMatrixWorld(true);
     // frame only what's actually drawn (visible meshes), sized by the bigger of its width and height on screen
