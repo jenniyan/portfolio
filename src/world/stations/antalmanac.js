@@ -147,7 +147,7 @@ export function construction(S, o, wip) {
   }
   solid(3.2, -5.6, 1.0, .7);
   let wob = 0;
-  A.userData.interact = { label: 'Read the sign', fn: () => { wob = 1; tone(520, .08, .04); toast(`Still building the ${wip.feature}. Check back after my next PR!`); } };
+  A.userData.interact = { label: 'Read the sign', fn: () => { wob = 1; tone(520, .08, .04); toast(`Still building the ${wip.feature}. More of this station appears with each PR I ship!`); } };
 
   // ---- a little anteater in a hard hat, hammering away by the scaffolding
   const T = new THREE.Group(); T.position.set(HW - 2.0, 0, -6.6); T.rotation.y = -Math.PI / 2 - .5; S.add(T);
@@ -172,7 +172,7 @@ export function construction(S, o, wip) {
   box(H, .04, .32, .04, 0, .16, 0, 0xc98f55); box(H, .16, .07, .07, 0, .32, 0, 0x8f96a3);
   solid(HW - 2.0, -6.6, .8, .8);
   let tap = 0, cheer = 0;
-  T.userData.interact = { label: 'Say hi to the anteater', fn: () => { cheer = 1.2; tone(880, .07, .04); setTimeout(() => tone(1175, .09, .04), 90); toast(`The anteater waves its hammer: "building the ${wip.feature}!"`); } };
+  T.userData.interact = { label: 'Say hi to the anteater', fn: () => { cheer = 1.2; tone(880, .07, .04); setTimeout(() => tone(1175, .09, .04), 90); toast(`The anteater waves its hammer. The ${wip.feature} is coming along!`); } };
 
   anims.push((dt, time) => {
     blinkers.forEach((b, k) => { b.visible = Math.sin(time * 5 + k * 1.3) > 0; });

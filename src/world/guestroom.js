@@ -78,17 +78,19 @@ export function buildGuestRoom() {
 
   // retro arcade corner — Kenney Mini Arcade, spread across both side walls so it
   // doesn't read as one tight cluster
+  const pick = a => a[Math.floor(Math.random() * a.length)];
   [
-    { key: 'arcadeMachine', x: 6.2, z: -9.7, ry: -Math.PI / 2, h: 1.7, msg: 'High score: JEN — obviously.' },
-    { key: 'pinball', x: 6.2, z: -11.1, ry: -Math.PI / 2, h: 1.4, msg: '*ding ding ding* 1,000,000 points!' },
-    { key: 'clawMachine', x: -6.25, z: -4.3, ry: Math.PI / 2, h: 1.75, msg: 'So close! One more try…' },
-    { key: 'danceMachine', x: -6, z: -10.5, ry: Math.PI / 2, h: 1.75, msg: 'Perfect combo!' },
+    // each play gives a different result, like a real cabinet
+    { key: 'arcadeMachine', x: 6.2, z: -9.7, ry: -Math.PI / 2, h: 1.7, msg: () => { const lv = 1 + Math.floor(Math.random() * 6); return `Game over on level ${lv}. Score: ${((lv * 9 + Math.floor(Math.random() * 12)) * 250).toLocaleString()}${lv > 4 ? '. New high score!' : ', not bad.'}`; } },
+    { key: 'pinball', x: 6.2, z: -11.1, ry: -Math.PI / 2, h: 1.4, msg: () => `${pick(['Ball drained after a long rally.', 'Multiball! Then all three drained.', 'Tilt! The machine locks up for a second.'])} ${((Math.floor(Math.random() * 900) + 40) * 100).toLocaleString()} points.` },
+    { key: 'clawMachine', x: -6.25, z: -4.3, ry: Math.PI / 2, h: 1.75, msg: () => Math.random() < .15 ? 'The claw holds on! You won a plushie (it lives in the machine, though).' : pick(['The claw grabs a plushie… and lets go at the last second.', 'The claw closes on absolutely nothing. Classic.', 'So close: the prize drops right at the edge of the chute.']) },
+    { key: 'danceMachine', x: -6, z: -10.5, ry: Math.PI / 2, h: 1.75, msg: () => pick(['Song cleared with an A. Clean run!', 'Song cleared with a B. Solid footwork.', 'Song cleared with a C. A few arrows got away.', 'Song failed. The arrows won this round.']) },
   ].forEach(a => {
     const base = modelSize(MODELS[a.key]), s = a.h / (base ? base.y : 1);
     const am = model(MODELS[a.key], { x: a.x, z: a.z, ry: a.ry, scale: s }); g.add(am);
     const hx = (base ? base.z : .6) * s / 2 + .1, hz = (base ? base.x : .6) * s / 2 + .1;  // every cabinet is turned 90° to face the room
     extra.push({ minx: a.x - hx, maxx: a.x + hx, minz: a.z - hz, maxz: a.z + hz });
-    am.userData.interact = { label: 'Play', fn: () => { tone(660, .12, .1); setTimeout(() => tone(880, .18, .1), 110); toast(a.msg); } };
+    am.userData.interact = { label: 'Play', fn: () => { tone(660, .12, .1); setTimeout(() => tone(880, .18, .1), 110); toast(a.msg()); } };
   });
 
   // a little pile of lego bricks someone left mid-build

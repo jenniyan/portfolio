@@ -240,7 +240,7 @@ export function house(S, o) {
   G.userData.interact = { get label() { return lit ? 'Knock on the door' : 'Knock again'; }, fn: () => {
     knock = 1.5; lit = !lit; windows.forEach(w => w.material = lit ? glow : dark);
     if (here()) [0, 140, 280].forEach(d => setTimeout(() => tone(240, .05, .05), d));
-    toast(lit ? 'Lights on. Every loan in the portfolio is a home like this one.' : 'Lights out… knock again to wake them up');
+    toast(lit ? 'Lights on. Every loan in the portfolio is a real home like this one.' : 'Lights off. Knock again to turn them back on.');
   } };
   anims.push(dt => {
     knock = Math.max(0, knock - dt);

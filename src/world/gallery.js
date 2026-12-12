@@ -121,7 +121,7 @@ export function buildGallery() {
   prop(g, extra, 'bookcaseWide', -4.6, -2.15, Math.PI).userData.interact = { label: 'Browse the shelf', fn: browseShelf };
   const cabTop = .31 * FS;
   prop(g, extra, 'tvCabinet', 2.9, -2.15, Math.PI);
-  const CHANNELS = ['Nothing but static and good vibes.', 'A documentary about elevators.', 'Cat videos. Excellent.', 'Reruns of the guest room.'];
+  const CHANNELS = ['Static, with a jazz station faintly underneath.', 'A documentary about elevators. Weirdly gripping.', 'Cat videos. You could watch these all day.', 'The weather: sunny and 72°, as usual in Irvine.'];
   let ch = 0;
   const tv = model(MODELS.tvVintage, { x: 2.9, y: cabTop, z: -2.15, ry: Math.PI, scale: FS }); g.add(tv);
   tv.userData.interact = { label: 'Change the channel', fn: () => { tone(300, .08, .05); toast(CHANNELS[ch++ % CHANNELS.length]); } };

@@ -380,7 +380,7 @@ export function pickUp(it) {
   hands.holdRoot.add(it.group); it.group.position.set(0, it.def.holdY ?? -.12, 0); it.group.rotation.set(it.def.holdRx ?? 0, 0, 0); it.group.scale.setScalar(it.def.holdScale ?? .5); it.group.visible = true; setHeldInk(it.group, true);
   select(free);
   if (it.def.pickupLine) toast(it.def.pickupLine);
-  else if (!hintShown) { hintShown = true; toast(`Got the ${it.def.name}! F inspect, tap Q drop, hold Q throw, give gifts to the cat`); } else toast(`Picked up ${it.def.name}`);
+  else if (!hintShown) { hintShown = true; toast(`Got the ${it.def.name}! F to inspect, tap Q to drop, hold Q to throw, or give it to the cat.`); } else toast(`Picked up ${it.def.name}`);
 }
 export function release(power) {
   const it = heldItem(); if (!it) return;

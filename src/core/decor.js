@@ -188,8 +188,8 @@ export function floorLamp(g, x, z, color, light, cols = null) {
 // candy-colored books resting on its actual shelf boards (measured from the model's
 // own geometry — its shelves aren't evenly spaced, so we can't just guess fractions).
 const BOOKCASE_SHELF_Y = [0.117, 0.367, 0.601]; // raw (unscaled) y of each shelf surface
-const SHELF_TITLES = ['Whimsy for Beginners', 'A Field Guide to Naps', 'The Cat Knows', '101 Uses for a Mushroom', 'Elevators: A Love Story', 'Snacks, Vol. 3'];
-export const browseShelf = () => { tone(520, .1, .05); toast(`You flip through “${SHELF_TITLES[Math.floor(Math.random() * SHELF_TITLES.length)]}”. Nice.`); };
+const SHELF_TITLES = ['Intro to Algorithms (very dog-eared)', 'A Field Guide to Houseplants', 'The Cat Knows', 'SQL in 10 Minutes (it took longer)', 'A History of Elevators', 'an old sketchbook full of doodles'];
+export const browseShelf = () => { tone(520, .1, .05); toast(`You flip through “${SHELF_TITLES[Math.floor(Math.random() * SHELF_TITLES.length)]}”.`); };
 export function bookshelf(g, x, z, ry, w = 2.2, h = 2.3) {
   const base = modelSize(MODELS.bookcase) || new THREE.Vector3(.4, .88, .25);
   const sy = h / base.y, depth = Math.max(.5, base.z * FURNITURE_SCALE);
