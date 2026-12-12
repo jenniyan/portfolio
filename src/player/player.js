@@ -52,7 +52,7 @@ addEventListener('mousemove', e => {
   player.yaw -= e.movementX * 0.0022;
   player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - e.movementY * 0.0022));
 });
-$('#c').addEventListener('mousedown', e => { if (!ui.locked) return; if (e.button === 2) release(8); else interact(); });
+$('#c').addEventListener('mousedown', e => { if (!ui.locked) { if (!ui.modal) lock(); return; } if (e.button === 2) release(8); else interact(); });
 export function lock() { music.start(); try { const p = $('#c').requestPointerLock(); p?.catch?.(() => {}); } catch {} }
 $('#go').onclick = lock;
 $('#start').addEventListener('click', e => { if (e.target.id === 'start') lock(); });

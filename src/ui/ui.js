@@ -58,6 +58,9 @@ export function closeModals() {
   $('#deskWin').innerHTML = '';   // also stops a playing demo video
   $('#paint').classList.remove('on'); $('#start').classList.add('on');
   $('#go').textContent = 'Click to continue';
+  // a clicked demo video (iframe) keeps focus after closing, which blocks the mouse capture: hand it back
+  if (document.activeElement?.tagName === 'IFRAME') document.activeElement.blur();
+  window.focus();
 }
 $('#modalClose').onclick = () => { closeModals(); lock(); };
 
