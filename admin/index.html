@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guestbook Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#2b2118; --cream:#fff4dc; --accent:#ff7a45; --muted:#8a7a66; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px; background:#1a1410; color:var(--cream); font:500 16px Fredoka,"Trebuchet MS",sans-serif; }
+  main { max-width:960px; margin:0 auto; }
+  h1 { margin:0 0 16px; font-size:28px; }
+  [hidden] { display:none !important; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input { flex:1 1 220px; padding:10px 12px; border:0; border-radius:10px; font:inherit; }
+  button { padding:10px 18px; border:0; border-radius:10px; background:var(--accent); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  button.ghost { background:#e8dcc4; color:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  nav { display:flex; gap:8px; margin-bottom:16px; }
+  nav button[aria-pressed="false"] { background:#3a2e24; color:var(--cream); }
+  #error { color:#ff9a8a; min-height:1.4em; margin:8px 0; }
+  #list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .note { background:var(--cream); color:var(--ink); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .note img { width:100%; aspect-ratio:5/4; display:block; border-radius:8px; background:#fff; }
+  .note p { margin:0; overflow-wrap:anywhere; }
+  .note small { color:var(--muted); }
+  .actions { display:flex; gap:8px; margin-top:auto; }
+  .actions button { flex:1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Guestbook Admin</h1>
+  <form id="login">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Admin password" aria-label="Admin password" required>
+    <button>Sign in</button>
+  </form>
+  <div id="panel" hidden>
+    <nav>
+      <button data-status="pending" aria-pressed="true">Pending</button>
+      <button data-status="approved" aria-pressed="false">Approved</button>
+      <button data-status="rejected" aria-pressed="false">Rejected</button>
+    </nav>
+    <div id="list"></div>
+    <p id="empty" hidden>Nothing here.</p>
+  </div>
+  <p id="error" role="alert"></p>
+</main>
+<script type="module">
+const $ = s => document.querySelector(s);
+let password = '', current = 'pending'; // held in memory only: refreshing signs out
+
+async function api(method, query = '', body) {
+  const res = await fetch('/api/admin/notes' + query, {
+    method,
+    headers: { Authorization: `Bearer ${password}`, 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) signOut();
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+function signOut() { password = ''; $('#panel').hidden = true; $('#login').hidden = false; }
+const showError = e => { $('#error').textContent = e ? e.message : ''; };
+
+function card(note) {
+  const el = document.createElement('article'); el.className = 'note';
+  if (note.drawing) { const img = new Image(); img.src = note.drawing; img.alt = `Drawing by ${note.name}`; el.append(img); }
+  if (note.message) { const p = document.createElement('p'); p.textContent = note.message; el.append(p); }
+  const meta = document.createElement('small'); meta.textContent = `${note.name} · ${new Date(note.ts).toLocaleString()}`; el.append(meta);
+  const actions = document.createElement('div'); actions.className = 'actions';
+  for (const [status, label, cls] of [['approved', 'Approve', ''], ['rejected', 'Reject', 'ghost']]) {
+    if (status === note.status) continue;
+    const b = document.createElement('button'); b.textContent = label; b.className = cls;
+    b.onclick = () => review(note.id, status, el, actions);
+    actions.append(b);
+  }
+  el.append(actions);
+  return el;
+}
+
+async function review(id, status, el, actions) {
+  actions.querySelectorAll('button').forEach(b => b.disabled = true);
+  showError();
+  try {
+    await api('PATCH', '', { id, status });
+    el.remove();
+    if (!$('#list').children.length) await load(); // the list is capped, so more may be waiting
+  } catch (e) {
+    showError(e);
+    actions.querySelectorAll('button').forEach(b => b.disabled = false);
+  }
+}
+
+async function load() {
+  const requested = current;
+  const notes = await api('GET', `?status=${requested}`);
+  if (requested !== current) return; // a newer tab click won
+  $('#list').replaceChildren(...notes.map(card));
+  $('#empty').hidden = notes.length > 0;
+}
+
+function select(status) {
+  current = status;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.status === status));
+  showError();
+  load().catch(showError);
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => select(b.dataset.status));
+
+$('#login').onsubmit = async e => {
+  e.preventDefault();
+  password = $('#password').value;
+  showError();
+  try {
+    await load();
+    $('#password').value = '';
+    $('#login').hidden = true; $('#panel').hidden = false;
+  } catch (err) { showError(err); }
+};
+</script>
+</body>
+</html>

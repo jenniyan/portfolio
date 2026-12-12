@@ -1,23 +1,15 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# production
-/build
-
 # misc
 .DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# in case tooling gets added later
+/node_modules
+
+# raw downloads (the Kenney asset kits, ~76MB) — only the trimmed models the
+# site actually uses live in src/assets/models/; these aren't needed to run or deploy.
+/_raw/
+
+# local secrets and deploy link
+.env
+.env.local
+.vercel
+/photos/experience/avision/*.png

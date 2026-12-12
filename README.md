@@ -1,70 +1,66 @@
-# Getting Started with Create React App
+# portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A walkable 3D portfolio: you ride an elevator between floors (a photo gallery, a project museum,
+a guest room, and a subway where every job is its own station). Plain HTML + ES modules + three.js,
+no build step.
 
-## Available Scripts
+## Running it
 
-In the project directory, you can run:
+```sh
+python3 -m http.server 8765   # then open http://localhost:8765
+```
 
-### `npm start`
+## Where things live
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```
+index.html              the page: HTML for the overlays + loads src/main.js
+src/
+  main.js               entry point: wires everything together, runs the frame loop
+  content/              ✏️  THE WORDS — edit these to change what the site says
+    content.js            jobs/stations, projects, gallery photos, about, links
+    information.js        contact info
+  world/                one file per floor
+    elevator.js           the elevator + switching floors
+    gallery.js            floor 1: about-me photo walk
+    museum.js             floor 2: projects on plinths
+    guestroom.js          floor 3: guestbook wall, cat
+    subway.js             floor -1: one station per job (builds the shared station pieces)
+    stations/             pieces only one station uses
+      avision.js            robot scraper, catalog shelf, paper pile, scanner
+      redesign.js           old vs new computer (Avision website)
+      quota.js              live quota board + phone (CLCHC)
+  player/               you
+    player.js             movement, mouse look, "what am I aiming at"
+    hands.js              the hands/feet you see
+    items.js              everything you can pick up and carry
+  ui/                   2D screens on top of the 3D world
+    ui.js                 modal, toast, "press E" prompt
+    exhibits.js           walk-up info cards
+    metro.js              the subway route map
+    desktop.js            pretend computer desktop
+    corkboard.js          "the old way" corkboard close-up
+    guestbook.js          leave-a-drawing screen + API client
+  core/                 engine helpers (you rarely need to touch these)
+    scene.js              renderer, cameras
+    graphics.js           box(), label(), mat(), the toon look and outlines
+    models.js, assets.js  loading the 3D models
+    decor.js              reusable furniture/props
+    physics.js            bouncy objects (Rapier)
+    dom.js, highlight.js  tiny helpers, hover outline
+  audio/                music + sound effects (all generated, no audio files)
+  styles/main.css       styles for the 2D overlays
+  assets/               3D models (assets/models/) and resume.pdf
+photos/                 images shown in the world
+  experience/<job>/       screenshots + team photos per station
+  gallery/                about-me photos
+api/  db/  admin/       guestbook backend: Vercel functions, Postgres schema, approval page
+old/                    the previous React portfolio (kept for reference, not deployed)
+_raw/                   raw asset downloads (git-ignored, not deployed)
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Common edits
 
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Change text on a station / project / gallery photo:** `src/content/content.js`
+- **Add a screenshot or team photo:** drop it in `photos/experience/<job>/` and reference it in `content.js`
+- **Change how a station looks:** `src/world/subway.js` (shared) or `src/world/stations/` (one-off pieces)
+- **Change a popup/overlay:** `src/ui/` + `src/styles/main.css`

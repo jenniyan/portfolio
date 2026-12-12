@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jen's portfolio</title>
+<link rel="icon" type="image/png" href="/wooloo-icon.png">
+<link rel="apple-touch-icon" href="/wooloo-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/styles/main.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="cross"></div><div id="prompt"></div><div id="toast"></div><div id="charge"><b></b></div><div id="itemname"></div><div id="hotbar"></div>
+  <div id="exhibit"><div class="es"></div><h3></h3><div class="eb"></div><div class="eh"></div></div>
+</div>
+
+<div id="start" class="screen on">
+  <div class="card">
+    <div class="sub">Welcome to</div>
+    <h1 id="siteTitle">Jennifer's Building</h1>
+    <p id="siteTagline">Step into the elevator and pick a floor.</p>
+    <div class="keys">
+      <span><kbd>W A S D</kbd> move</span><span><kbd>Mouse</kbd> look</span>
+      <span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span><span><kbd>C</kbd> crouch</span>
+      <span><kbd>E</kbd> / click pick up or use</span><span><kbd>1-5</kbd> / wheel equip (press again to put away)</span>
+      <span>tap <kbd>Q</kbd> drop</span><span>hold <kbd>Q</kbd> throw</span><span><kbd>F</kbd> inspect item</span>
+      <span><kbd>V</kbd> fast graphics</span><span><kbd>M</kbd> music on/off</span>
+      <span><kbd>Esc</kbd> pause</span>
+    </div>
+    <div class="row"><button id="go">Click to step inside</button></div>
+    <p class="oldsite">Still want to check out the old portfolio? <a id="oldLink" href="/old" target="_blank" rel="noopener">jenniyan.vercel.app/old ↗</a></p>
+  </div>
+</div>
+
+<div id="modal" class="screen">
+  <div class="card">
+    <div class="sub" id="modalSub"></div>
+    <h2 id="modalTitle"></h2>
+    <img id="modalImg" alt="">
+    <div id="modalVideo"><iframe title="Demo video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <div id="modalBody"></div>
+    <iframe id="modalPdf" title="Résumé"></iframe>
+    <div class="row"><a id="modalLink" class="btn" target="_blank" rel="noopener" style="display:none"></a><a id="modalDownload" class="btn ghost" style="display:none">Download</a><button id="modalClose" class="ghost">Close</button></div>
+  </div>
+</div>
+
+<div id="desk" class="screen">
+  <div class="monitor">
+    <div class="mbar"><span id="deskTitle"></span><button id="deskClose" class="ghost">✕ Close</button></div>
+    <div class="mbody"><nav id="deskIcons"></nav><section id="deskWin"></section></div>
+  </div>
+</div>
+
+<div id="quota" class="screen">
+  <div class="qcard">
+    <div class="qhead"><div><b>Today's quotas</b><small>a working model of the CLCHC dashboard, with made-up providers</small></div><button id="qClose" class="ghost">✕ Close</button></div>
+    <div id="qCall" class="qcall off"></div>
+    <div class="qroles"><span>Signed in as</span><div id="qRoles"><button data-role="viewer">Viewer</button><button data-role="staff">Staff</button><button data-role="manager">Manager</button></div><em id="qRoleNote"></em></div>
+    <div class="qmain"><div id="qRows"></div><aside><b>Version log</b><ul id="qLog"></ul></aside></div>
+  </div>
+</div>
+
+<div id="cork" class="screen">
+  <div class="cork-wrap">
+    <div id="corkBoard"><svg id="corkString" aria-hidden="true"></svg><div class="cork-tape">BEFORE</div></div>
+    <div class="cork-bar"><span id="corkHint">Click a note to see what replaced it, or drag notes around.</span><button id="corkDemo" class="btn">▶ Watch what we built</button><button id="corkClose" class="ghost">✕ Close</button></div>
+  </div>
+</div>
+
+<div id="metro" class="screen">
+  <div class="metro-card">
+    <div class="ticket"><span>✦</span><div><b>Subway map</b><small>one ride, any stop</small></div></div>
+    <div id="metroMap">
+      <svg id="metroSvg" viewBox="0 0 800 280" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="metroStops"></div>
+      <div id="metroBubble"></div>
+      <i class="deco" style="left:6%;top:12%">✧</i><i class="deco" style="left:52%;top:4%">✦</i><i class="deco" style="left:88%;top:80%">✧</i><i class="deco" style="left:30%;top:84%">✦</i>
+    </div>
+    <div class="row"><button id="metroClose" class="ghost">Stay here</button></div>
+  </div>
+</div>
+
+<div id="paint" class="screen">
+  <div class="card">
+    <h2>Leave your mark</h2>
+    <canvas id="paintCanvas" width="300" height="240"></canvas>
+    <div class="swatches" id="swatches"></div>
+    <input type="text" id="gName" maxlength="24" placeholder="Your name">
+    <textarea id="gMsg" maxlength="140" placeholder="Say something nice (140 chars)"></textarea>
+    <div class="row"><button id="gClear" class="ghost">Clear</button><button id="gCancel" class="ghost">Cancel</button><button id="gPost">Pin it to the wall</button></div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
