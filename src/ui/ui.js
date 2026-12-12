@@ -55,7 +55,8 @@ export function formatBody(text, mainLink = '') {
 function stopVideo() { const vid = $('#modalVideo'); vid.style.display = 'none'; vid.querySelector('iframe').removeAttribute('src'); }
 export function closeModals() {
   stopVideo(); ui.modal = null; $('#modal').classList.remove('on'); $('#desk').classList.remove('on'); $('#metro').classList.remove('on'); $('#cork').classList.remove('on'); $('#quota').classList.remove('on');
-  $('#deskWin').innerHTML = '';   // also stops a playing demo video $('#paint').classList.remove('on'); $('#start').classList.add('on');
+  $('#deskWin').innerHTML = '';   // also stops a playing demo video
+  $('#paint').classList.remove('on'); $('#start').classList.add('on');
   $('#go').textContent = 'Click to continue';
 }
 $('#modalClose').onclick = () => { closeModals(); lock(); };
