@@ -4,7 +4,6 @@ import { box, label, mat } from '../core/graphics.js';
 import { room, blob, plant, bench, BENCH_TOP } from '../core/decor.js';
 import { showModal } from '../ui/ui.js';
 import { CONTENT } from '../content/content.js';
-import { spawnItem } from '../player/items.js';
 
 const WALL = 0xf3f0e9, PLINTH = 0xf8f6f1, CAP = 0xe4dfd4, WOOD = 0xb08a5e, DARK = 0x3a3530;
 
@@ -14,7 +13,7 @@ export function buildMuseum() {
   const colliders = room(g, { x0: X0, x1: X1, zF: ZF, h: H, floor: 0xd2bb98, wall: WALL, ceil: 0xfbfaf6, dado: { h: .18, c: 0xdcd6ca }, trim: 0xf8f6f1 });
   // wall title, in plain lettering
   const title = label('Things I have made', 7, .8, { bg: null, fg: '#3a3530', size: .62, weight: 500 }); title.position.set(0, 3.2, ZF + .02); g.add(title);
-  const sub = label('please touch everything (with your eyes)', 5, .36, { bg: null, fg: '#8a8275', size: .55, weight: 500 }); sub.position.set(0, 2.6, ZF + .02); g.add(sub);
+  const sub = label('Welcome!', 5, .36, { bg: null, fg: '#8a8275', size: .55, weight: 500 }); sub.position.set(0, 2.6, ZF + .02); g.add(sub);
   // ceiling track lights
   for (const x of [-6.6, 6.6]) box(g, .12, .06, 13, x, H - .03, -11, DARK);
   // lights, seating
@@ -39,7 +38,6 @@ export function buildMuseum() {
     const pl = label(p.short || p.title, 1.4, .3, { bg: '#3a3530', fg: '#f8f6f1', size: .55, ppu: 400, weight: 500 }); pl.position.set(0, ph * .62, .805); p0.add(pl);
     const tg = label(p.tag.toUpperCase(), 1.0, .18, { bg: null, fg: '#6e675c', size: .6, ppu: 400, weight: 500 }); tg.position.set(0, ph * .62 - .27, .805); p0.add(tg);
         blob(g, x, z, 1.2 * K, .14);
-    spawnItem(g, { id: 'mini-' + i, name: `Mini ${p.short || p.title}`, shape: 'mini', color: p.color, mshape: p.shape, desc: p.blurb, link: p.link, catLikes: false, catLine: 'The cat bats it once, then loses interest.' }, x < 0 ? x + 1.3 : x - 1.3, 0, z + .5);
     p0.userData.interact = { label: p.youtube ? `Watch the “${p.title}” demo` : `Examine “${p.title}”`, fn: () => showModal({ sub: p.tag, title: p.title, body: p.blurb, image: p.youtube ? '' : p.cover, youtube: p.youtube, accent: p.color, link: p.link, linkLabel: p.linkLabel || 'Open project ↗' }) };
     const r = .95 * K; extra.push({ minx: x - r, maxx: x + r, minz: z - r, maxz: z + r });
 

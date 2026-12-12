@@ -13,6 +13,7 @@
   .slot { width:58px; height:58px; border-radius:14px; background:rgba(43,33,24,.72); border:3px solid rgba(255,244,220,.25); display:flex; align-items:center; justify-content:center; font-size:30px; position:relative; transition:transform .12s; }
   .slot.sel { border-color:#ffc857; background:rgba(43,33,24,.9); transform:translateY(-6px); }
   .slot .badge { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 14px/1 system-ui, sans-serif; color:#2b2118; box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 2px rgba(255,244,220,.6); }
+  .slot .thumb { width:52px; height:52px; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); pointer-events:none; }
   .slot i { position:absolute; left:6px; top:1px; font-size:12px; font-style:normal; opacity:.7; font-weight:700; }
   #charge { position:absolute; left:50%; top:60%; width:120px; height:10px; margin-left:-60px; border-radius:6px; background:rgba(43,33,24,.7); border:2px solid rgba(255,244,220,.5); opacity:0; transition:opacity .1s; overflow:hidden; }
   #charge.on { opacity:1; }

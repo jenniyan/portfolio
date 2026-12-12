@@ -313,8 +313,42 @@ export function spawnFoodScatter(g, cx, cz, n, seed, spread = 1) {
 
 // ---- inventory
 export const heldItem = () => inv[sel] ?? null;  // sel is -1 when nothing is equipped
-// an item's hotbar badge: a dot in its colour with its initials
-const badge = d => {
+// an item's hotbar picture: its own 3D model, rendered once into a small image (cached per item).
+// Falls back to a dot in its colour with its initials if the snapshot can't be made.
+let thumbR = null, thumbScene = null, thumbCam = null;
+const thumbs = new Map();
+function thumbFor(it) {
+  const key = (it.def.id || '') + '|' + (it.def.name || '');
+  if (thumbs.has(key)) return thumbs.get(key);
+  let url = null;
+  try {
+    if (!thumbR) {
+      thumbR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+      thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.setClearColor(0x000000, 0);
+      thumbScene = new THREE.Scene();
+      thumbScene.add(new THREE.HemisphereLight(0xfff0dc, 0xffc9a0, 1.9));
+      const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(-1, 2, 2); thumbScene.add(dl);
+      thumbCam = new THREE.PerspectiveCamera(28, 1, .01, 100);
+    }
+    // userData holds interact handlers that point back at the item (circular), which clone() can't copy, so set it aside
+    const kept = []; it.group.traverse(o => { kept.push([o, o.userData]); o.userData = {}; });
+    let obj; try { obj = it.group.clone(true); } finally { for (const [o, u] of kept) o.userData = u; }
+    obj.position.set(0, 0, 0); obj.quaternion.identity(); obj.scale.set(1, 1, 1); obj.visible = true;
+    const turn = new THREE.Group(); turn.rotation.set(.32, -.55, 0); turn.add(obj); thumbScene.add(turn);   // a friendly three-quarter view
+    turn.updateMatrixWorld(true);
+    // frame only what's actually drawn (visible meshes), sized by the bigger of its width and height on screen
+    const bx = new THREE.Box3(); turn.traverse(o => { if (o.isMesh && o.visible && !o.userData.ink) bx.expandByObject(o); });
+    if (bx.isEmpty()) bx.setFromObject(turn);
+    const c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y) / 2 * 1.12 || .2;
+    thumbCam.position.set(c.x, c.y, bx.max.z + r / Math.tan(THREE.MathUtils.degToRad(14))); thumbCam.lookAt(c);
+    thumbR.render(thumbScene, thumbCam); url = thumbR.domElement.toDataURL('image/png');
+    thumbScene.remove(turn);
+  } catch { url = null; }
+  thumbs.set(key, url); return url;
+}
+const badge = it => {
+  const url = thumbFor(it), d = it.def;
+  if (url) return `<img class="thumb" src="${url}" alt="">`;
   const col = typeof d.color === 'number' ? '#' + d.color.toString(16).padStart(6, '0') : (d.color || '#ffc857');
   const ini = (d.name || '?').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
   return `<b class="badge" style="background:${col}">${ini}</b>`;
@@ -322,7 +356,7 @@ const badge = d => {
 export function renderHotbar() {
   if (sel >= 0 && !inv[sel]) sel = -1;  // a slot only stays selected while it holds something
   const hb = $('#hotbar'); hb.innerHTML = '';
-  inv.forEach((it, i) => { const s = document.createElement('div'); s.className = 'slot' + (i === sel ? ' sel' : ''); s.innerHTML = `<i>${i + 1}</i>${it ? badge(it.def) : ''}`; hb.appendChild(s); });
+  inv.forEach((it, i) => { const s = document.createElement('div'); s.className = 'slot' + (i === sel ? ' sel' : ''); s.innerHTML = `<i>${i + 1}</i>${it ? badge(it) : ''}`; hb.appendChild(s); });
   const n = $('#itemname'), h = heldItem();
   n.textContent = h ? h.def.name : ''; n.classList.toggle('on', !!h); clearTimeout(nameT); nameT = setTimeout(() => n.classList.remove('on'), 2200);
   inv.forEach((it, i) => { if (it) it.group.visible = i === sel; });
