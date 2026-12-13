@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import './content/content.js';
 import { renderer, scene, camera, handScene, handCam, composer } from './core/scene.js';
-import { player, keys, ui, shake, postOn, dropDown, blocked, groundAt, ceilingAt, HEAD, R, updateAim, aimedObject } from './player/player.js';
+import { player, keys, stick, ui, shake, postOn, dropDown, blocked, groundAt, ceilingAt, HEAD, R, updateAim, aimedObject } from './player/player.js';
 import { updateHighlight } from './core/highlight.js';
 import { showPrompt, hidePrompt, toast } from './ui/ui.js';
 import { music } from './audio/music.js';
@@ -14,6 +14,7 @@ import { hands, updateHands } from './player/hands.js';
 import { stepPhysics } from './core/physics.js';
 import { updateExhibits } from './ui/exhibits.js';
 import { preload } from './core/models.js';
+import { updateTouch } from './player/touch.js';
 import { MODELS, CUSTOM_MODELS } from './core/assets.js';
 
 // the wheel scrolls whatever the crosshair is on if it scrolls (like the Avision monitor), otherwise the hotbar
@@ -37,14 +38,16 @@ function update(dt, t) {
   const cols = allColliders(), crouching = ui.locked && !ui.modal && keys.KeyC;
   player.crouch += ((crouching ? 1 : 0) - player.crouch) * (1 - Math.exp(-dt * 12));
   if (ui.locked && !ui.modal) {
-    const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-    const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-    const sp = crouching ? 1.8 : keys.ShiftLeft || keys.ShiftRight ? 6.2 : 3.6, len = Math.hypot(f, s) || 1;
-    const dx = (-Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) / len * sp * dt;
-    const dz = (-Math.cos(player.yaw) * f - Math.sin(player.yaw) * s) / len * sp * dt;
+    // keys are all-or-nothing; the touch stick is analog (a small push walks slowly, pushed to the rim runs)
+    const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - stick.y;
+    const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x;
+    const run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(stick.x, stick.y) > .95;
+    const sp = crouching ? 1.8 : run ? 6.2 : 3.6, len = Math.hypot(f, s) || 1, amt = Math.min(1, len);
+    const dx = (-Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) / len * amt * sp * dt;
+    const dz = (-Math.cos(player.yaw) * f - Math.sin(player.yaw) * s) / len * amt * sp * dt;
     if (!blocked(player.pos.x + dx, player.pos.z, cols, R, player.pos.y)) player.pos.x += dx;
     if (!blocked(player.pos.x, player.pos.z + dz, cols, R, player.pos.y)) player.pos.z += dz;
-    if (f || s) player.bob += dt * sp * 2.2;
+    if (f || s) player.bob += dt * sp * amt * 2.2;
   }
   const ground = groundAt(player.pos.x, player.pos.z, player.pos.y, cols);
   if (ui.locked && !ui.modal && keys.Space && player.pos.y <= ground + .001) player.vy = 6.2;  // ~1.3 high: clears every bench and mushroom
@@ -60,6 +63,7 @@ function update(dt, t) {
   if (target && target.label) showPrompt(target.label, target); else hidePrompt();
   updateHighlight(target && target.label ? (target.item?.group || aimedObject()) : null, dt, t);
   updateExhibits(active?.exhibits, player.pos);
+  updateTouch();
 }
 let last = performance.now(), clock = 0;
 function frame(now) {

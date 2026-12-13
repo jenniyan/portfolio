@@ -1,6 +1,6 @@
 // The "old way" corkboard up close: the sticky notes and dog-eared lists the dashboard replaced.
 // Click one to flip it over and see what fixed it; drag them around and the red string follows.
-import { $ } from '../core/dom.js';
+import { $, TOUCH } from '../core/dom.js';
 import { ui, lock } from '../player/player.js';
 import { closeModals, showModal } from './ui.js';
 
@@ -34,7 +34,7 @@ export function openCorkboard(j, accent) {
     n.style.setProperty('--c', NOTE[k % NOTE.length]);
   });
   const total = items.filter(n => n.querySelector('.b')).length;
-  hint.textContent = total ? `Click a note to see what replaced it, or drag notes around. 0 / ${total} fixed` : 'drag notes around';
+  hint.textContent = total ? `${TOUCH ? 'Tap' : 'Click'} a note to see what replaced it, or drag notes around. 0 / ${total} fixed` : 'drag notes around';
   board.dataset.total = total;
   // put the corkboard away first: it sits above the video pop-up, which would otherwise open hidden behind it
   if (j.demo?.youtube) demoBtn.onclick = () => (el.classList.remove('on'), showModal({ sub: `${j.station} demo`, title: j.demo.title || 'The demo', body: j.demo.blurb || '', youtube: j.demo.youtube, accent, link: `https://www.youtube.com/watch?v=${j.demo.youtube}`, linkLabel: 'Open on YouTube' }));
@@ -68,7 +68,7 @@ function flip(n) {
   const was = n.classList.contains('flip'); n.classList.toggle('flip');
   if (!was && !n.dataset.seen) { n.dataset.seen = 1; flipped++; }
   const total = +board.dataset.total;
-  hint.textContent = flipped >= total ? 'every note has a fix: that’s the dashboard 💜' : `Click a note to see what replaced it, or drag notes around. ${flipped} / ${total} fixed`;
+  hint.textContent = flipped >= total ? 'every note has a fix: that’s the dashboard 💜' : `${TOUCH ? 'Tap' : 'Click'} a note to see what replaced it, or drag notes around. ${flipped} / ${total} fixed`;
   if (flipped >= total && demoBtn.onclick) demoBtn.classList.add('on');
 }
 // red string through every pin, in board order

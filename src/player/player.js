@@ -1,7 +1,7 @@
 // The player: avatar state (position/look), keyboard & mouse input, pointer
 // lock, and "what am I looking at" raycasting / interaction.
 import * as THREE from 'three';
-import { $ } from '../core/dom.js';
+import { $, TOUCH } from '../core/dom.js';
 import { camera } from '../core/scene.js';
 import { inks } from '../core/graphics.js';
 import { music } from '../audio/music.js';
@@ -14,6 +14,7 @@ export const R = 0.32;
 export const player = { pos: new THREE.Vector3(0, 0, 0.1), vy: 0, yaw: 0, pitch: 0, bob: 0, crouch: 0 };  // crouch: 0 standing .. 1 fully down
 export const keys = {};
 export const ui = { locked: false, modal: null };
+export const stick = { x: 0, y: 0 };   // touch joystick, -1..1 each way (y < 0 = forward)
 
 // camera shake: owned here (reads happen in main.js's render step), but it's
 // driven from the elevator and the subway train, so writes go through the
@@ -23,7 +24,7 @@ export function setShake(v) { shake = v; }
 
 // press-V fast-graphics toggle: owned here since the keydown handler lives
 // here; graphics.js and main.js only ever read it.
-export let postOn = true;
+export let postOn = !TOUCH;   // phones start on the fast path
 
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -32,7 +33,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE' && ui.locked) interact();
   if (ui.locked && !ui.modal) {
     if (/^Digit[1-5]$/.test(e.code)) select(+e.code.slice(5) - 1);
-    if (e.code === 'KeyQ' && !e.repeat && heldItem()) dropDown = performance.now();
+    if (e.code === 'KeyQ' && !e.repeat) startDrop();
     if (e.code === 'KeyF' && heldItem()) inspect(heldItem());
   }
   if (e.code === 'KeyV') { postOn = !postOn; inks.forEach(o => o.visible = postOn); toast(postOn ? 'Fancy graphics on' : 'Fast graphics (V to switch back)'); }
@@ -41,26 +42,37 @@ addEventListener('keydown', e => {
 export let dropDown = 0;   // when Q was pressed: tap = drop, hold = charge a throw
 addEventListener('keyup', e => {
   keys[e.code] = false;
-  if (e.code === 'KeyQ' && dropDown) {
-    const dur = (performance.now() - dropDown) / 1000; dropDown = 0; $('#charge').classList.remove('on');
-    if (!heldItem()) return;
-    if (dur < .2) release(1.4); else release(4.5 + Math.min(1, (dur - .2) / 1) * 12);
-  }
+  if (e.code === 'KeyQ') endDrop();
 });
+// Q (or the touch drop button): tap = drop, hold = charge a throw
+export function startDrop() { if (heldItem()) dropDown = performance.now(); }
+export function endDrop() {
+  if (!dropDown) return;
+  const dur = (performance.now() - dropDown) / 1000; dropDown = 0; $('#charge').classList.remove('on');
+  if (!heldItem()) return;
+  if (dur < .2) release(1.4); else release(4.5 + Math.min(1, (dur - .2) / 1) * 12);
+}
 addEventListener('mousemove', e => {
   if (!ui.locked) return;
   player.yaw -= e.movementX * 0.0022;
   player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - e.movementY * 0.0022));
 });
-$('#c').addEventListener('mousedown', e => { if (!ui.locked) { if (!ui.modal) lock(); return; } if (e.button === 2) release(8); else interact(); });
-export function lock() { music.start(); try { const p = $('#c').requestPointerLock(); p?.catch?.(() => {}); } catch {} }
+$('#c').addEventListener('mousedown', e => { if (TOUCH) return; if (!ui.locked) { if (!ui.modal) lock(); return; } if (e.button === 2) release(8); else interact(); });
+// no pointer lock on touch screens: "locked" there just means playing (not paused on the start screen)
+export function lock() {
+  music.start();
+  if (TOUCH) { if (ui.modal) return; ui.locked = true; $('#start').classList.remove('on'); return; }
+  try { const p = $('#c').requestPointerLock(); p?.catch?.(() => {}); } catch {}
+}
 $('#go').onclick = lock;
 $('#start').addEventListener('click', e => { if (e.target.id === 'start') lock(); });
-document.addEventListener('pointerlockchange', () => {
-  ui.locked = document.pointerLockElement === $('#c');
+function setLocked(on) {
+  ui.locked = on;
   $('#start').classList.toggle('on', !ui.locked && !ui.modal);
-  if (!ui.locked) { for (const k in keys) keys[k] = false; dropDown = 0; $('#charge').classList.remove('on'); }
-});
+  if (!ui.locked) { for (const k in keys) keys[k] = false; stick.x = stick.y = 0; dropDown = 0; $('#charge').classList.remove('on'); }
+}
+document.addEventListener('pointerlockchange', () => setLocked(document.pointerLockElement === $('#c')));
+export const pause = () => setLocked(false);   // the touch pause button (Esc does this on desktop)
 
 /* ---- what am I looking at? ---- */
 const ray = new THREE.Raycaster(); ray.far = 4;
