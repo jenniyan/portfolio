@@ -1,7 +1,7 @@
 // Generic screen/overlay UI: the info modal, the toast bubble, and the
 // "press E" interact prompt. (The guestbook drawing screen has its own
 // feature module — see guestbook.js — since it owns a fair bit of state.)
-import { $ } from '../core/dom.js';
+import { $, TOUCH } from '../core/dom.js';
 import { ui, lock } from '../player/player.js';
 
 // pdf: embeds the file in a wider card. download: adds a Download button (its value is the saved filename).
@@ -57,7 +57,7 @@ export function closeModals() {
   stopVideo(); ui.modal = null; $('#modal').classList.remove('on'); $('#desk').classList.remove('on'); $('#metro').classList.remove('on'); $('#cork').classList.remove('on'); $('#quota').classList.remove('on');
   $('#deskWin').innerHTML = '';   // also stops a playing demo video
   $('#paint').classList.remove('on'); $('#start').classList.add('on');
-  $('#go').textContent = 'Click to continue';
+  $('#go').textContent = TOUCH ? 'Tap to continue' : 'Click to continue';
   // a clicked demo video (iframe) keeps focus after closing, which blocks the mouse capture: hand it back
   if (document.activeElement?.tagName === 'IFRAME') document.activeElement.blur();
   window.focus();
@@ -65,13 +65,16 @@ export function closeModals() {
 $('#modalClose').onclick = () => { closeModals(); lock(); };
 
 let toastT;
-export function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+// on touch screens there are no keys: "then E" reads as tap, "Press F" points at the 🔍 button
+const keyWord = s => TOUCH ? String(s).replace(/\b[Pp]ress F\b/g, 'Tap 🔍').replace(/\bE\b/g, 'tap') : s;
+export function toast(msg) { const t = $('#toast'); t.textContent = keyWord(msg); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
 
 const promptEl = $('#prompt');
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // items pass { title, hint } (name as a header, action underneath); everything else is a one-line action
 export function showPrompt(label, { title, hint } = {}) {
-  const html = title ? `<div class="pt">${esc(title)}</div><div class="ph">${esc(hint || '').replace(/^E\b/, '<b>E</b>')}</div>` : `<div class="ph"><b>E</b> &nbsp;${esc(label)}</div>`;
+  const K = TOUCH ? 'Tap' : 'E';
+  const html = title ? `<div class="pt">${esc(title)}</div><div class="ph">${esc(hint || '').replace(/^E\b/, `<b>${K}</b>`)}</div>` : `<div class="ph"><b>${K}</b> &nbsp;${esc(label)}</div>`;
   if (promptEl.innerHTML !== html) promptEl.innerHTML = html;
   promptEl.classList.add('on');
 }

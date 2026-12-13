@@ -12,6 +12,8 @@ export function anim(ms, fn) {
     })();
   });
 }
+// phones/tablets: no pointer lock or keyboard, so touch.js adds on-screen controls
+export const TOUCH = matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0;
 export const FONT = 'Fredoka, "Trebuchet MS", sans-serif';
 
 // Almost every module imports this file (for $, FONT, anim, ...), so parking

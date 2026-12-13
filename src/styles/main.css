@@ -232,3 +232,58 @@
 
 /* desk computer file tags (in place of emoji icons) */
 .dicon span.ftag, .ftag { display:inline-flex; align-items:center; justify-content:center; width:46px; height:54px; border-radius:6px 14px 6px 6px; background:#fffaf0; color:#2b2118; font:800 13px/1 system-ui, sans-serif; text-shadow:none; box-shadow:inset 0 -4px 0 rgba(0,0,0,.12), 0 0 0 2px rgba(43,33,24,.25); }
+
+  /* ---- touch screens (body.touch is set by src/player/touch.js) ---- */
+  .touch-keys, .rotate-hint, #touch { display:none; }
+  body.touch .keys:not(.touch-keys) { display:none; }
+  body.touch .touch-keys { display:grid; }
+  @media (orientation:portrait) { body.touch .rotate-hint { display:block; font-size:15px; opacity:.7; } }
+  body.touch { overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  body.touch #c { touch-action:none; }
+  body.touch .card { max-height:92vh; overflow-y:auto; padding:22px 22px; }
+  body.touch #start .card h1 { font-size:30px; }
+  body.touch .keys { font-size:14px; gap:6px 12px; }
+  body.touch #hotbar { pointer-events:auto; bottom:max(10px, env(safe-area-inset-bottom)); }
+  body.touch .slot { width:48px; height:48px; }
+  body.touch #toast { bottom:96px; font-size:15px; max-width:80vw; white-space:normal; }
+  body.touch #prompt .pt { font-size:19px; } body.touch #prompt .ph { font-size:13px; }
+  body.touch.playing #touch { display:block; }
+  #touch { position:fixed; inset:0; pointer-events:none; z-index:2; }
+  #touch button { pointer-events:auto; touch-action:none; border:3px solid rgba(255,244,220,.35); background:rgba(43,33,24,.55); color:var(--cream); font:700 24px/1 Fredoka,sans-serif; border-radius:50%; width:62px; height:62px; padding:0; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+  #touch button.down, #touch button.lit { background:rgba(255,200,87,.75); color:var(--ink); border-color:#ffc857; }
+  #touch button.off { opacity:0; pointer-events:none; }
+  #tBtns { position:absolute; right:max(16px, env(safe-area-inset-right)); bottom:max(84px, calc(env(safe-area-inset-bottom) + 74px)); display:grid; grid-template-columns:62px 62px; gap:12px; }
+  #tPause { position:absolute; top:max(12px, env(safe-area-inset-top)); right:max(12px, env(safe-area-inset-right)); width:46px !important; height:46px !important; font-size:16px !important; }
+  #tStick { position:absolute; width:112px; height:112px; margin:-56px 0 0 -56px; border-radius:50%; border:3px solid rgba(255,244,220,.4); background:rgba(43,33,24,.3); opacity:0; transition:opacity .12s; }
+  #tStick.on { opacity:1; }
+  #tStick i { position:absolute; left:50%; top:50%; width:50px; height:50px; margin:-25px; border-radius:50%; background:rgba(255,244,220,.75); }
+
+  /* ---- popups on short touch screens (a phone held sideways is ~390px tall) ---- */
+  body.touch .mbar button, body.touch #qClose, body.touch #corkClose, body.touch #metroClose, body.touch #modalClose, body.touch #gCancel { min-height:44px; min-width:44px; }
+  @media (max-height:500px) {
+    body.touch .monitor { width:100vw; height:100dvh; border-radius:0; padding:max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); }
+    body.touch .mbar { padding:0 4px 6px; }
+    body.touch .mbody { flex-direction:column; gap:8px; padding:8px; }
+    body.touch #deskIcons { flex-direction:row; width:auto; overflow-x:auto; gap:4px; flex:none; }
+    body.touch .dicon { flex-direction:row; gap:6px; padding:6px 10px; white-space:nowrap; font-size:13px; }
+    body.touch .dicon span { font-size:20px; }
+    body.touch .wbody { padding:12px 14px; } body.touch .wbody pre { font-size:15px; }
+    body.touch .dvid { max-height:calc(100dvh - 150px); width:auto; margin:0 auto; }
+
+    body.touch .qcard { width:100vw; max-height:100dvh; height:100dvh; border-radius:0; padding:10px max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left)); gap:8px; }
+    body.touch .qhead b { font-size:19px; }
+    body.touch .qmain { grid-template-columns:1fr; }
+
+    body.touch .cork-wrap { gap:6px; }
+    body.touch #corkBoard { width:min(94vw, calc((100dvh - 64px) * 1.6)); border-width:8px; }
+    body.touch .cork-bar { gap:8px; font-size:13px; } body.touch .cork-bar button { font-size:14px; padding:6px 12px; }
+
+    body.touch #modal .card, body.touch #paint .card { max-height:94dvh; }
+    /* guestbook: canvas on the left, the form beside it, so nothing needs scrolling */
+    body.touch #paint .card { overflow-y:auto; max-width:96vw; padding:12px 18px; display:grid; grid-template-columns:auto minmax(220px, 1fr); grid-template-areas:'h h' 'c s' 'c n' 'c m' 'c r'; gap:6px 16px; align-items:start; }
+    body.touch #paint h2 { grid-area:h; font-size:22px; margin:0; }
+    body.touch #paint canvas { grid-area:c; height:calc(100dvh - 90px); width:auto; max-width:50vw; }
+    body.touch #paint .swatches { grid-area:s; margin:0; }
+    body.touch #gName { grid-area:n; } body.touch #gMsg { grid-area:m; height:70px; }
+    body.touch #paint .row { grid-area:r; flex-wrap:wrap; gap:6px; margin:0; } body.touch #paint .row button { font-size:15px; padding:8px 12px; }
+  }

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { player } from '../../player/player.js';
 import { canvasTex, box, label, mat } from '../../core/graphics.js';
 import { tone } from '../../audio/tone.js';
+import { TOUCH } from '../../core/dom.js';
 
 const imgs = new Map();
 // load (once), calling back when ready so a screen can redraw when its picture arrives
@@ -112,7 +113,7 @@ export function buildRedesign(r, o) {
       c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(NW - 16, BAR, 16, VH);
       c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(NW - 14, tY + 2, 12, th - 4, 6); c.fill();
       if (!scrolled) {
-        c.font = `800 30px ${FONT}`; const t = 'scroll to explore ⇅', w = c.measureText(t).width + 44;
+        c.font = `800 30px ${FONT}`; const t = TOUCH ? 'drag to explore ⇅' : 'scroll to explore ⇅', w = c.measureText(t).width + 44;
         c.fillStyle = accent; c.beginPath(); c.roundRect(NW - w - 40, NH - 80, w, 54, 27); c.fill();
         c.fillStyle = '#fff'; c.fillText(t, NW - w - 18, NH - 52);
       }

@@ -5,10 +5,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { $ } from './dom.js';
+import { $, TOUCH } from './dom.js';
 
 export const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));   // phone GPUs choke on full-res retina
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 320);
 camera.rotation.order = 'YXZ';
